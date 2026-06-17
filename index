@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-main: rgba(255, 255, 255, 0.95);
+            --text-accent: #ff3333;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background: linear-gradient(135deg, #121212 0%, #000000 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: var(--font-stack);
+            outline: none;
+            transition: all 0.2s ease-in-out;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--text-accent);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: var(--text-accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--font-stack);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: #e60000;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #000;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .video-container.active {
+            opacity: 1;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        @media (max-width: 600px) {
+            .input-wrapper {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+            }
+            .container {
+                padding: 15px;
+                border-radius: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="input-wrapper">
+        <input type="text" id="videoUrl" placeholder="Cole o link aqui..." />
+        <button id="loadBtn">ASSISTIR</button>
+    </div>
+
+    <div class="video-container" id="playerWrapper">
+        <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+    </div>
+</div>
+
+<script>
+    // Função para extrair o ID do vídeo usando Regex Universal
+    function extrairVideoId(url) {
+        if (!url) return null;
+        const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+        const match = url.trim().match(regExp);
+        return (match && match[1]) ? match[1] : null;
+    }
+
+    // Função principal para carregar o vídeo
+    function carregarVideo() {
+        const urlInput = document.getElementById('videoUrl').value;
+        const videoId = extrairVideoId(urlInput);
+        const player = document.getElementById('videoPlayer');
+        const wrapper = document.getElementById('playerWrapper');
+
+        if (!videoId) {
+            // Feedback sutil em caso de erro, sem alert
+            document.getElementById('videoUrl').style.borderColor = '#ff3333';
+            setTimeout(() => {
+                document.getElementById('videoUrl').style.borderColor = 'rgba(255, 255, 255, 0.15)';
+            }, 1000);
+            return;
+        }
+
+        // Instância estável do Invidious, sem anúncios e com player leve
+        const embedUrl = `https://yewtu.be/embed/${videoId}?dark_mode=true&autoplay=1&controls=1`;
+
+        player.src = embedUrl;
+        wrapper.classList.add('active'); // Mostra o container com animação
+    }
+
+    // Eventos
+    document.getElementById('loadBtn').addEventListener('click', carregarVideo);
+    document.getElementById('videoUrl').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') carregarVideo();
+    });
+</script>
+
+</body>
+</html>
